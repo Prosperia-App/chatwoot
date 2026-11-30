@@ -86,7 +86,7 @@ Patch in branch `prosperia`: `app/mailers/application_mailer.rb` sets `default r
 
 | Inbox | Number | Channel | Bot | Inbox id |
 |---|---|---|---|---|
-| `Ventas TEST` | Meta test number | WhatsApp Cloud | no | record |
+| `Ventas TEST` | Meta test number | WhatsApp Cloud | no | 1 |
 | `Ventas WhatsApp` | sales number | WhatsApp Cloud | no | record |
 | `Soporte` (later) | support number | API inbox via Evolution | support bot (later) | — |
 
