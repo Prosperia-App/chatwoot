@@ -77,7 +77,7 @@ Patch in branch `prosperia`: `app/mailers/application_mailer.rb` sets `default r
 
 ## Meta app (WhatsApp Cloud API)
 
-- App: `Prosperia Inbox` (type Business, Prosperia business portfolio, Live mode). App ID: record here once created (not a secret).
+- App: `Prosperia Inbox` (type Business, Prosperia business portfolio, Live mode). App ID: `1929823741342188` (not a secret).
 - System user: `chatwoot-inbox`, assets: the sales WABA (full control) and the app. Permanent token with `whatsapp_business_messaging` + `whatsapp_business_management`, stored under `Chatwoot / Meta`.
 - Webhook callback: the URL shown in the Chatwoot inbox settings (`https://chat.prosperiaapp.com/webhooks/whatsapp/+<number>`), field `messages`.
 - `POST /{WABA_ID}/subscribed_apps` done with the system user token.
