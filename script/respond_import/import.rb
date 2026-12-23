@@ -352,6 +352,7 @@ module RespondImport
       contact_inbox = @contact_mutex.synchronize { upsert_contact(data, number) }
       return if items.empty?
 
+      items.each { |item| count("type #{item.comment? ? 'comment' : item.type}") }
       last = import_conversation(contact_inbox, data, items)
       contact = contact_inbox.contact
       contact.update_columns(last_activity_at: last) if contact.last_activity_at.nil? || contact.last_activity_at < last
@@ -607,7 +608,9 @@ module RespondImport
 
     def report(total)
       log 'done'
-      log({ contacts: total }.merge(@stats.except('contacts done')).to_json)
+      types, totals = @stats.except('contacts done').partition { |key, _| key.start_with?('type ') }.map(&:to_h)
+      log({ contacts: total }.merge(totals).to_json)
+      log "in Respond.io: #{types.transform_keys { |key| key.delete_prefix('type ') }.to_json}"
       log "failures: #{@failures.size}"
       @failures.first(50).each { |id, error| log "  #{id} → #{error}" }
       exit 1 if @failures.any? { |id, _| !id.to_s.start_with?('file') }
