@@ -142,7 +142,7 @@ module RespondImport
     def type = inner['type'].to_s
     def incoming? = !comment? && raw['traffic'] == 'incoming'
     def sender = raw['sender'].to_h
-    def reply_to = raw.dig('replyTo', 'id').presence&.to_s
+    def reply_to = raw.dig('replyTo', 'id').presence&.to_s || inner.dig('reaction', 'mId').presence
     def media = inner['attachment'] || inner['sticker'] || header_media
 
     # The ids are the creation time in microseconds; the API has no date field.
@@ -171,6 +171,7 @@ module RespondImport
       when 'location' then "📍 #{[inner['address'], inner['latitude'], inner['longitude']].compact_blank.join(', ')}"
       when 'email' then [inner['subject'], inner['text']].compact_blank.join("\n\n")
       when /call/i then call_text
+      when 'reaction' then inner.dig('reaction', 'emoji').presence || 'Quitó su reacción'
       else other_text
       end
     end
@@ -457,6 +458,7 @@ module RespondImport
       messages = items.index_with { |item| stored[item.source_id] || stored.fetch(item.fallback_source_id) }
       link_replies(messages)
       refresh_status(known)
+      refresh_placeholders(known)
       messages.each { |item, message| store_media(item, message) } unless @skip_media
       touch_conversation(conversation, items.last.time)
       items.last.time
@@ -523,7 +525,7 @@ module RespondImport
     end
 
     def link_replies(messages)
-      by_id = messages.transform_keys(&:id)
+      by_id = messages.flat_map { |item, message| [[item.id, message], [item.wamid, message]] }.to_h
       messages.each do |item, message|
         next unless item.reply_to && (target = by_id[item.reply_to])
         next if message.content_attributes['in_reply_to'] == target.id
@@ -539,6 +541,17 @@ module RespondImport
 
         message.update_columns(status: Message.statuses[item.status])
         count('statuses refreshed')
+      end
+    end
+
+    # Types an earlier version of this script could not read.
+    def refresh_placeholders(known)
+      known.each do |item, message|
+        text = text_of(item)
+        next if text == message.content || !message.content.to_s.start_with?('[Mensaje de tipo ')
+
+        message.update_columns(content: text, processed_message_content: text)
+        count('placeholders fixed')
       end
     end
 
