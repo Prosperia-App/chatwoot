@@ -16,9 +16,25 @@ webhooks, notifications, emails or automations fire.
 
 ## Going live
 
-The inbox starts as an API channel that nobody can answer from. When the sales number is connected, give this same inbox
-the WhatsApp channel instead of creating another inbox. Customers are stored by their WhatsApp number and the inbox keeps
-a single conversation per customer, so new messages continue the imported thread. The import can still be repeated after that.
+The inbox starts as an API channel that nobody can answer from. `connect.rb` gives this same inbox the sales WhatsApp number.
+Customers are stored by their WhatsApp number and the inbox keeps a single conversation per customer, so new messages
+continue the imported thread. The import can still be repeated after that.
+
+It runs in the same service with `TASK=connect` and a `MODE`:
+
+- `check` (default) only reads: token, number, templates, agents, and which apps receive the messages.
+- `connect` goes live. If Meta refuses, it goes back to how it was. Safe to repeat.
+- `disconnect` undoes it. Messages received meanwhile stay.
+
+Other apps on the number (Respond.io) are not touched and keep receiving messages. Messages sent from Respond.io only reach
+Chatwoot through the import, and messages sent from Chatwoot never reach Respond.io.
+
+| Variable | Use |
+| --- | --- |
+| `PHONE_NUMBER_ID`, `WABA_ID` | the sales number and its WhatsApp account, from Meta |
+| `TOKEN_INBOX_ID` | WhatsApp inbox already in Chatwoot whose token is reused |
+
+Set `TASK` back to `import` afterwards.
 
 ## Run on Railway
 
