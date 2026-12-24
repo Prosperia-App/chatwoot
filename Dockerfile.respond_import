@@ -1,0 +1,5 @@
+# One-off jobs: Respond.io -> Chatwoot import, and connecting the number. See script/respond_import/README.md.
+# Keep the version equal to Dockerfile.prosperia.
+FROM chatwoot/chatwoot:v4.19.1
+COPY script/respond_import/*.rb /app/script/respond_import/
+CMD ["sh", "-c", "exec bundle exec rails runner script/respond_import/${TASK:-import}.rb"]
