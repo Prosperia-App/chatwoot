@@ -23,7 +23,7 @@ continue the imported thread. The import can still be repeated after that.
 It runs in the same service with `TASK=connect` and a `MODE`:
 
 - `check` (default) only reads: token, number, templates, agents, and which apps receive the messages.
-- `connect` goes live. If Meta refuses, it goes back to how it was. Safe to repeat.
+- `connect` goes live. If Meta refuses, it goes back to how it was. Safe to repeat. With another `WABA_ID` it moves the connected inbox to that messaging account: a number needs one that the provider you are leaving does not pay for, or Meta refuses every message you send (error 10, subcode 2593181).
 - `disconnect` undoes it. Messages received meanwhile stay.
 
 Other apps on the number (Respond.io) are not touched and keep receiving messages. Messages sent from Respond.io only reach

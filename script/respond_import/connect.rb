@@ -41,7 +41,7 @@ module RespondImport
     def connect
       check
       attached = !live?
-      attach_channel(validate) if attached
+      attached ? attach_channel(validate) : use_messaging_account
       # is_coexistence skips registering the number again: it already is, and that could cut Respond.io off.
       Whatsapp::WebhookSetupService.new(@inbox.channel, @waba_id, token, is_coexistence: true).perform
       log "connected. apps receiving this number's messages: #{subscribed_apps}"
@@ -75,6 +75,16 @@ module RespondImport
         placeholder.delete
       end
       log "inbox now uses #{@inbox.channel.phone_number}, #{@inbox.channel.message_templates.size} templates"
+    end
+
+    # A provider's messaging account can refuse every other app, so ours replaces it. The old subscription stays.
+    def use_messaging_account
+      channel = @inbox.channel
+      return if channel.provider_config['business_account_id'] == @waba_id
+
+      channel.update!(provider_config: channel.provider_config.merge('business_account_id' => @waba_id))
+      channel.sync_templates
+      log "inbox now uses messaging account #{@waba_id}, #{channel.reload.message_templates.size} templates"
     end
 
     def use_channel(channel)
